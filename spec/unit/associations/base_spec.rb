@@ -15,6 +15,18 @@ module AssociationSpec
       base.options[:polymorphic].should be_truthy
     end
 
+    context "abstract methods" do
+      before { @base = Base.new(:foos) }
+
+      it "should require subclasses to implement proxy_class" do
+        lambda { @base.proxy_class }.should raise_error(NotImplementedError)
+      end
+
+      it "should require subclasses to implement autosave?" do
+        lambda { @base.autosave? }.should raise_error(NotImplementedError)
+      end
+    end
+
     context "klass" do
       it "should default to class_name constantized" do
         BelongsToAssociation.new(:foo_monster).klass.should == FooMonster

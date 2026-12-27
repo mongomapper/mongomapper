@@ -235,4 +235,15 @@ describe "ManyEmbeddedPolymorphicProxy" do
       fleet.transports.to_be_replaced.should == [transports[1]]
     end
   end
+
+  it "should use the association class for hashes without a _type" do
+    media_class = EDoc('Media') { key :file, String }
+    catalog_class = Doc('Catalog')
+    catalog_class.many :medias, :polymorphic => true, :class => media_class
+
+    catalog = catalog_class.new(:medias => [{ 'file' => 'video.mpg' }])
+    catalog.medias[0].should be_instance_of(media_class)
+    catalog.medias[0].file.should == 'video.mpg'
+    catalog.medias[0]._parent_document.should == catalog
+  end
 end

@@ -21,6 +21,16 @@ describe "Stats" do
     end
   end
 
+  context "when the command fails" do
+    it "should return nil" do
+      database = double('database')
+      database.should_receive(:command).and_raise(Mongo::Error::OperationFailure.new('ns not found'))
+      Docs.stub(:database).and_return(database)
+      Docs.stub(:collection).and_return(double('collection', :name => 'docs'))
+      Docs.stats.should be_nil
+    end
+  end
+
   context "with documents present" do
     before do
       # Make sure that there is at least one document stored

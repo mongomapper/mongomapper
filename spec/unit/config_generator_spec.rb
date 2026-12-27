@@ -21,4 +21,13 @@ describe MongoMapper::Generators::ConfigGenerator do
     assert_file 'config/mongo.yml', /dummy/
   end
 
+  it 'mongo.yml are properly created with the name of the Rails application' do
+    app = Rails::Application.allocate
+    app.stub(:class).and_return(double('application class', :name => 'ShinyBlog::Application'))
+    Rails.stub(:application).and_return(app)
+
+    run_generator
+    assert_file 'config/mongo.yml', /database: shiny_blog_development/
+  end
+
 end

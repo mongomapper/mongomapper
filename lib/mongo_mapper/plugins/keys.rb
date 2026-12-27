@@ -48,7 +48,7 @@ module MongoMapper
 
         def dealias_key(name)
           key = keys[name.to_s]
-          key && key.abbr || k
+          key && key.abbr || name
         end
 
         alias_method :dealias, :dealias_keys

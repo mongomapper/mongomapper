@@ -25,6 +25,18 @@ describe "Indexing" do
       @document.collection.indexes.should_receive(:create_one).with({:arg => 1}, {})
       @document.create_index(:arg)
     end
+
+    it "should dealias the keys of every hash in an array" do
+      @document.collection.indexes.should_receive(:create_one).with([{'fn' => 1}, {:age => -1}], {})
+      @document.create_index([{:first_name => 1}, {:age => -1}])
+    end
+
+    it "should pass specs it does not recognize through to the driver" do
+      spec = Object.new
+      @document.collection.indexes.should_receive(:create_one).with(spec, {})
+      @document.create_index(spec)
+    end
+
     it "should delegate drop_index to collection" do
       @document.collection.indexes.should_receive(:drop_one).with(:arg)
       @document.drop_index(:arg)

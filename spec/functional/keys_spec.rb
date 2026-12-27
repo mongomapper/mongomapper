@@ -277,6 +277,16 @@ describe "Keys" do
     doc.first["foo-bar"].should == "baz-bin"
   end
 
+  it "should read dynamic fields with bad names as nil on documents that never set them" do
+    doc = Doc {}
+    doc.new("foo-bar" => "baz-bin")
+
+    other = doc.new
+    other["foo-bar"].should be_nil
+    other["foo-bar"] = "baz"
+    other["foo-bar"].should == "baz"
+  end
+
   describe "with aliases" do
     AliasedKeyModel = Doc do
       key :foo, :abbr => :f
@@ -299,6 +309,16 @@ describe "Keys" do
           d.foo.should == "whee!"
           d.bar.should == "whoo!"
         end
+      end
+
+      it "should dealias a single key name" do
+        AliasedKeyModel.dealias_key(:foo).should == "f"
+        AliasedKeyModel.dealias_key("with_underscores").should == "with-hyphens"
+      end
+
+      it "should return the given name when dealiasing a key without an alias" do
+        AliasedKeyModel.dealias_key(:bar).should == :bar
+        AliasedKeyModel.dealias_key(:unknown).should == :unknown
       end
 
       it "should permit querying via direct field names" do

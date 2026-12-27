@@ -9,15 +9,8 @@ if RUBY_PLATFORM == 'java'
   require 'i18n/backend/simple'
 end
 
-Bundler.require(:default)
-require 'fileutils'
-require 'timecop'
-require "generator_spec/test_case"
-
-if RUBY_ENGINE == "ruby" && RUBY_VERSION >= '2.3'
-  require 'byebug'
-end
-
+# Coverage only tracks files loaded after it starts, so this has to run before
+# Bundler.require, which loads mongo_mapper through the gemspec.
 if RUBY_PLATFORM != "java"
   if ENV['TRAVIS']
     require 'coveralls'
@@ -25,7 +18,16 @@ if RUBY_PLATFORM != "java"
   elsif ENV['COVERAGE'] && RUBY_VERSION > "1.8"
     require 'simplecov'
     SimpleCov.start do
-      add_filter 'spec'
+      # Leading slash: a bare 'spec' would also filter out plugins/inspect.rb
+      add_filter '/spec/'
+      add_filter '/rakelib/'
+      # Bundler evaluates the gemspec, which requires version.rb, before any
+      # code here can run, so its two lines can never be measured.
+      add_filter '/lib/mongo_mapper/version.rb'
+      # ERB source for the model generator, not Ruby that gets loaded.
+      add_filter '/templates/'
+      # Report files that no spec loads as uncovered instead of omitting them.
+      track_files 'lib/**/*.rb'
       add_group 'Core',         'lib/mongo_mapper'
       add_group 'Rails',        'lib/rails'
       add_group 'Extensions',   'lib/mongo_mapper/extensions'
@@ -33,6 +35,15 @@ if RUBY_PLATFORM != "java"
       add_group 'Associations', 'lib/mongo_mapper/plugins/associations'
     end
   end
+end
+
+Bundler.require(:default)
+require 'fileutils'
+require 'timecop'
+require "generator_spec/test_case"
+
+if RUBY_ENGINE == "ruby" && RUBY_VERSION >= '2.3'
+  require 'byebug'
 end
 
 require 'mongo_mapper'

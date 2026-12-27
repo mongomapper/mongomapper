@@ -208,6 +208,16 @@ module JsonSerialization
       json.should match %r{"name":"ruby"}
     end
 
+    it "should serialize documents returned by included methods" do
+      contact = Contact.new(:name => 'John', :age => 27)
+      def contact.favorite_tag; Tag.new(:name => 'ruby'); end
+
+      hash = contact.serializable_hash(:only => :name, :methods => :favorite_tag)
+      hash['name'].should == 'John'
+      hash['favorite_tag'].should be_instance_of(Hash)
+      hash['favorite_tag']['name'].should == 'ruby'
+    end
+
     it "should include dynamic attributes" do
       contact = Contact.new(:name => 'John', :age => 27, :foo => 'bar')
       contact['smell'] = 'stinky'
