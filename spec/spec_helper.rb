@@ -3,6 +3,37 @@ $:.unshift(File.expand_path('../../lib', __FILE__))
 require 'rubygems'
 require 'bundler/setup'
 
+# Start SimpleCov before Bundler.require: the gemspec makes Bundler load
+# mongo_mapper itself, and files loaded before SimpleCov starts are not tracked.
+#
+#   COVERAGE=true    HTML report in coverage/
+#   COVERAGE_LCOV=1  coverage/lcov.info, uploaded to Coveralls by CI
+if RUBY_PLATFORM != "java"
+  coverage_lcov = ENV['COVERAGE_LCOV'] == '1'
+
+  if coverage_lcov || ENV['COVERAGE']
+    require 'simplecov'
+
+    if coverage_lcov
+      require 'simplecov-lcov'
+      SimpleCov::Formatter::LcovFormatter.config do |c|
+        c.report_with_single_file = true
+        c.single_report_path = 'coverage/lcov.info'
+      end
+      SimpleCov.formatter = SimpleCov::Formatter::LcovFormatter
+    end
+
+    SimpleCov.start do
+      add_filter 'spec'
+      add_group 'Core',         'lib/mongo_mapper'
+      add_group 'Rails',        'lib/rails'
+      add_group 'Extensions',   'lib/mongo_mapper/extensions'
+      add_group 'Plugins',      'lib/mongo_mapper/plugins'
+      add_group 'Associations', 'lib/mongo_mapper/plugins/associations'
+    end
+  end
+end
+
 # workaround for https://github.com/jruby/jruby/issues/6547
 if RUBY_PLATFORM == 'java'
   require 'i18n/backend'
@@ -16,23 +47,6 @@ require "generator_spec/test_case"
 
 if RUBY_ENGINE == "ruby" && RUBY_VERSION >= '2.3'
   require 'byebug'
-end
-
-if RUBY_PLATFORM != "java"
-  if ENV['TRAVIS']
-    require 'coveralls'
-    Coveralls.wear!
-  elsif ENV['COVERAGE'] && RUBY_VERSION > "1.8"
-    require 'simplecov'
-    SimpleCov.start do
-      add_filter 'spec'
-      add_group 'Core',         'lib/mongo_mapper'
-      add_group 'Rails',        'lib/rails'
-      add_group 'Extensions',   'lib/mongo_mapper/extensions'
-      add_group 'Plugins',      'lib/mongo_mapper/plugins'
-      add_group 'Associations', 'lib/mongo_mapper/plugins/associations'
-    end
-  end
 end
 
 require 'mongo_mapper'
