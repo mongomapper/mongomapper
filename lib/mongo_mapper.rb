@@ -5,6 +5,7 @@ require 'active_support/core_ext'
 require 'active_model'
 require 'activemodel-serializers-xml'
 require 'mongo_mapper/deprecator'
+require 'mongo_mapper/json_quirks_mode'
 require "mongo_mapper/railtie" if defined?(Rails)
 begin
   require 'globalid'
