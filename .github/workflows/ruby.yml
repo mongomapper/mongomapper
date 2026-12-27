@@ -299,6 +299,8 @@ jobs:
       BUNDLE_GEMFILE: "${{ matrix.gemfile }}"
       ENABLE_SHARDING: "${{ matrix.enable-sharding }}"
       MONGO_DRIVER_VERSION: "${{ matrix.mongo-driver-version }}"
+      # Only the Ruby 4.0 jobs collect coverage (SimpleCov >= 1.0 needs Ruby >= 3.2).
+      COVERAGE_LCOV: "${{ matrix.ruby-version == 4.0 && '1' || '0' }}"
     steps:
     - name: Git checkout
       uses: actions/checkout@v4
@@ -309,3 +311,42 @@ jobs:
         bundler-cache: true
     - name: Run tests
       run: "bundle exec rake"
+    - name: Store coverage
+      if: env.COVERAGE_LCOV == '1'
+      uses: actions/upload-artifact@v4
+      with:
+        # The job index is unique per matrix job; the matrix values themselves
+        # contain characters that are not allowed in artifact names (/ and :).
+        name: lcov-${{ strategy.job-index }}
+        path: coverage/lcov.info
+        if-no-files-found: error
+        # Allow re-running a job of the same workflow run.
+        overwrite: true
+
+  # Merge the coverage of all jobs ourselves and upload it once. Coveralls'
+  # parallel builds reported a total of 0.0% for this matrix (issue #702).
+  # Only runs when every test job passed, so partial coverage is never reported.
+  coveralls:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Git checkout
+      uses: actions/checkout@v4
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: "4.0"
+    - name: Download coverage
+      uses: actions/download-artifact@v4
+      with:
+        pattern: lcov-*
+        path: coverage/jobs
+    - name: Merge coverage
+      run: ruby etc/merge_lcov.rb coverage/lcov.info coverage/jobs/*/lcov.info
+    - name: Upload to Coveralls
+      uses: coverallsapp/github-action@v2
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        path-to-lcov: coverage/lcov.info
+        # A Coveralls outage should not fail CI (rake release waits for it).
+        fail-on-error: false
