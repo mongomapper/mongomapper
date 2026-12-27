@@ -107,6 +107,10 @@ describe "Support" do
     it "should be nil if empty string" do
       Date.to_mongo('').should be_nil
     end
+
+    it "should be nil if nil" do
+      Date.to_mongo(nil).should be_nil
+    end
   end
 
   context "Date.from_mongo" do

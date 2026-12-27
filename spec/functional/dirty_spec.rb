@@ -74,6 +74,24 @@ describe "Dirty" do
       doc.changed?.should be_falsey
     end
 
+    it "should clear changes on reload! when the document inherits one" do
+      base = Class.new do
+        def reload!
+          :reloaded
+        end
+      end
+      document = Class.new(base) do
+        include MongoMapper::Document
+        set_collection_name 'test'
+        key :phrase, String
+      end
+
+      doc = document.new(:phrase => 'Foo')
+      doc.changed?.should be_truthy
+      doc.reload!.should == :reloaded
+      doc.changed?.should be_falsey
+    end
+
     it "should happen if changed after loading from database" do
       doc = @document.create(:phrase => 'Foo')
       doc.reload

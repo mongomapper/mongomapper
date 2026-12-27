@@ -326,6 +326,41 @@ describe "Validations" do
         doc2.should_not have_error_on(:name)
       end
     end
+
+    # UniquenessValidator#message calls super, but no supported ActiveModel
+    # version defines #message on its validators. Supply it for these examples.
+    context "with a message method inherited from ActiveModel" do
+      def with_inherited_message(message)
+        parent = ::ActiveModel::EachValidator
+        if parent.method_defined?(:message) || parent.private_method_defined?(:message)
+          skip "ActiveModel defines #message itself"
+        end
+
+        begin
+          parent.send(:define_method, :message) { |_instance| message }
+          yield
+        ensure
+          parent.send(:remove_method, :message)
+        end
+      end
+
+      before do
+        @validator = @document.validators_on(:name).first
+        @validator.should be_instance_of(MongoMapper::Plugins::Validations::UniquenessValidator)
+      end
+
+      it "should fall back to the default message if the inherited one is nil" do
+        with_inherited_message(nil) do
+          @validator.send(:message, @document.new).should == "has already been taken"
+        end
+      end
+
+      it "should use the inherited message if there is one" do
+        with_inherited_message("is not unique") do
+          @validator.send(:message, @document.new).should == "is not unique"
+        end
+      end
+    end
   end
 
   context "validating associated docs" do
