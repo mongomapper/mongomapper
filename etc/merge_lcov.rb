@@ -5,6 +5,10 @@
 output, *inputs = ARGV
 abort "Usage: ruby #{$0} OUTPUT INPUT..." if inputs.empty?
 
+# An unmatched shell glob is passed literally, e.g. when no job stored coverage.
+missing = inputs.reject { |input| File.file?(input) }
+abort "Coverage reports not found: #{missing.join(', ')}" if missing.any?
+
 # { source file => { line number => hits } }
 files = Hash.new { |hash, file| hash[file] = Hash.new(0) }
 
