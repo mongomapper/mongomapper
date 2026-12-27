@@ -14,6 +14,7 @@ jobs:
       matrix:
         ruby-version:
           - jruby-9.4
+          - jruby-10.0
           - 2.4
           - 2.5
           - 2.6
@@ -73,6 +74,20 @@ jobs:
             enable-sharding: "0"
           - ruby-version: jruby-9.4
             gemfile: gemfiles/rails8_1.gemfile
+            mongo-image: mongo:4.4
+            enable-sharding: "0"
+
+          # jruby-10.0 doesn't work with rails <= 5.2
+          - ruby-version: jruby-10.0
+            gemfile: gemfiles/rails5_0.gemfile
+            mongo-image: mongo:4.4
+            enable-sharding: "0"
+          - ruby-version: jruby-10.0
+            gemfile: gemfiles/rails5_1.gemfile
+            mongo-image: mongo:4.4
+            enable-sharding: "0"
+          - ruby-version: jruby-10.0
+            gemfile: gemfiles/rails5_2.gemfile
             mongo-image: mongo:4.4
             enable-sharding: "0"
 
