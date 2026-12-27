@@ -188,6 +188,16 @@ describe "MongoMapper" do
         ENV["MONGODB_URI"] = old_mongodb_uri
       end
     end
+
+    it "should allow aliases with the positional arguments of YAML < 3.1" do
+      path = File.expand_path('../../config/alias.yml', __FILE__)
+      config = { "test" => { "host" => "127.0.0.1:21017" } }
+
+      stub_const('YAML::VERSION', '3.0.4')
+      YAML.should_receive(:safe_load).with(File.read(path), [], [], true).and_return(config)
+      MongoMapper.should_receive(:setup).with(config, 'test', {})
+      MongoMapper.setup_with_config_file(path, 'test')
+    end
   end
 
   context "options" do

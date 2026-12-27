@@ -350,6 +350,21 @@ describe "Keys" do
         AliasedKeyModel.collection.find.first["foo"].should be_nil
       end
 
+      it "should dealias keys inside of update operators" do
+        AliasedKeyModel.find_and_modify(:query => {:foo => "whee!"}, :update => {:$set => {:foo => "changed", :bar => "too"}})
+
+        doc = AliasedKeyModel.collection.find.first
+        doc["f"].should == "changed"
+        doc["bar"].should == "too"
+        doc.should_not have_key("foo")
+      end
+
+      it "should dealias an array projection written to the options hash" do
+        query = AliasedKeyModel.query
+        query.options_hash[:projection] = [:foo, "with_underscores", :bar, :unknown]
+        query.options_hash[:projection].should == ["f", "with-hyphens", :bar, :unknown]
+      end
+
       it "should not break when unaliasing non-keys" do
         AliasedKeyModel.where(:badkey => "whee!").criteria_hash.keys.should == [:badkey]
       end

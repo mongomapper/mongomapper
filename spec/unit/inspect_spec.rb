@@ -79,6 +79,13 @@ describe "Inspect" do
       end
     end
 
+    it "should not filter with ActiveSupport < 6.0, which has no ParameterFilter" do
+      doc = EDoc('User') { key :email, String }.new(:email => 'mongomapper@example.com')
+
+      ActiveSupport.stub(:version).and_return(Gem::Version.new('5.2.0'))
+      doc.inspect.should =~ /email: "mongomapper@example.com"/
+    end
+
     it "should filter the fields given by filter_attributes for embedded document" do
       document = EDoc('Profile') do
         key :job,  String

@@ -18,6 +18,13 @@ describe "Strong parameters" do
         @doc = @doc_class.create(:name => 'Steve Sloan')
       end
 
+      it "deprecates the older protection without a deprecator on ActiveSupport < 7.1" do
+        ActiveSupport.stub(:version).and_return(Gem::Version.new('7.0.8'))
+        doc_class = Doc()
+        doc_class.singleton_class.should_receive(:deprecate).with(:attr_protected, :attr_accessible)
+        doc_class.plugin MongoMapper::Plugins::StrongParameters
+      end
+
       let(:params) {
         {name: "Permitted", admin: true}
       }
