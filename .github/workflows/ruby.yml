@@ -332,6 +332,8 @@ jobs:
       BUNDLE_GEMFILE: "${{ matrix.gemfile }}"
       ENABLE_SHARDING: "${{ matrix.enable-sharding }}"
       MONGO_DRIVER_VERSION: "${{ matrix.mongo-driver-version }}"
+      # Only the Ruby 3.4 and 4.0 jobs collect coverage (SimpleCov 1.4 needs Ruby >= 3.4).
+      COVERAGE_LCOV: "${{ (matrix.ruby-version == 3.4 || matrix.ruby-version == 4.0) && '1' || '0' }}"
     steps:
     - name: Git checkout
       uses: actions/checkout@v4
@@ -342,3 +344,46 @@ jobs:
         bundler-cache: true
     - name: Run tests
       run: "bundle exec rake"
+    - name: Store coverage
+      # Failing specs still produce a coverage report, so store it regardless.
+      if: always() && env.COVERAGE_LCOV == '1'
+      uses: actions/upload-artifact@v4
+      with:
+        # The job index is unique per matrix job; the matrix values themselves
+        # contain characters that are not allowed in artifact names (/ and :).
+        name: lcov-${{ strategy.job-index }}
+        path: coverage/lcov.info
+        # A job that crashed before writing coverage has already failed.
+        if-no-files-found: warn
+        # Allow re-running a job of the same workflow run.
+        overwrite: true
+
+  # Merge the coverage of all jobs ourselves and upload it once. Coveralls'
+  # parallel builds reported a total of 0.0% for this matrix (issue #702).
+  # Also runs when some test jobs failed, so failures on one Ruby or Rails version
+  # don't stop coverage reporting. The total may then be slightly lower than usual.
+  coveralls:
+    needs: test
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+    - name: Git checkout
+      uses: actions/checkout@v4
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: "4.0"
+    - name: Download coverage
+      uses: actions/download-artifact@v4
+      with:
+        pattern: lcov-*
+        path: coverage/jobs
+    - name: Merge coverage
+      run: ruby etc/merge_lcov.rb coverage/lcov.info coverage/jobs/*/lcov.info
+    - name: Upload to Coveralls
+      uses: coverallsapp/github-action@v2
+      with:
+        github-token: ${{ secrets.GITHUB_TOKEN }}
+        path-to-lcov: coverage/lcov.info
+        # A Coveralls outage should not fail CI (rake release waits for it).
+        fail-on-error: false

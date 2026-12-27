@@ -6,8 +6,13 @@ gem 'rake'
 gem 'multi_json', '~> 1.2'
 
 if RUBY_PLATFORM != "java"
-  gem 'coveralls', :require => false
   gem 'simplecov', :require => false
+  gem 'simplecov-lcov', :require => false
+end
+
+if RUBY_VERSION >= '4.1'
+  # railties < 7.1 depends on the tsort gem without declaring it, which has been extracted as a bundled gem since Ruby 4.1.
+  gem 'tsort'
 end
 
 group :test do
