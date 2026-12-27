@@ -44,6 +44,24 @@ describe "Strong parameters" do
         @doc.attributes = strong_params.permit(:name)
         @doc.name.should == "Permitted"
       end
+
+      [:update_attributes, :update_attributes!].each do |method|
+        describe "##{method}" do
+          it "saves permitted attributes" do
+            @doc.send(method, strong_params.permit(:name)).should be_truthy
+            @doc.reload
+            @doc.name.should == "Permitted"
+            @doc.admin.should == false
+          end
+
+          it "doesn't allow unpermitted ActionController::Parameters" do
+            lambda {
+              @doc.send(method, strong_params)
+            }.should raise_error(ActiveModel::ForbiddenAttributesError)
+            @doc.reload.name.should == 'Steve Sloan'
+          end
+        end
+      end
     end
   end
 end

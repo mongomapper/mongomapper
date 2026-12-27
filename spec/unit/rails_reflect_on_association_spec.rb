@@ -115,4 +115,13 @@ describe "ReflectOnAssociation" do
       association.options.should == {}
     end
   end
+
+  context "unknown association type" do
+    it "should raise" do
+      association = MongoMapper::Plugins::Associations::Base.new(:things)
+      lambda {
+        MongoMapper::Plugins::Rails::ActiveRecordAssociationAdapter.for_association(association)
+      }.should raise_error(RuntimeError, /for association of type MongoMapper::Plugins::Associations::Base/)
+    end
+  end
 end

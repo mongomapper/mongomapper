@@ -230,6 +230,15 @@ describe MongoMapper::Plugins::CounterCache do
           @comment.save!
         }.should raise_error(MongoMapper::Plugins::CounterCache::InvalidCounterCacheError)
       end
+
+      it "should raise at destroy (runtime) if there is no counter cache field" do
+        @comment.save!
+        @comment.commentable = @obj
+
+        lambda {
+          @comment.destroy
+        }.should raise_error(MongoMapper::Plugins::CounterCache::InvalidCounterCacheError)
+      end
     end
   end
 end
