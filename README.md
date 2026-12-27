@@ -30,7 +30,7 @@ work some more on the project, send an email to Scott Taylor
 
 MongoMapper is tested against:
 
-- MRI 2.4 - 4.0
+- MRI 2.4 - 4.1
 - JRuby 9.4 (Ruby 3.1 compatibility) and JRuby 10.0 (Ruby 3.4 compatibility)
 
 Additionally, MongoMapper is tested against:
@@ -45,6 +45,7 @@ Additionally, MongoMapper is tested against:
 - if you are using Ruby >= 3.0, you'll need Rails >= 6.0.
 - if you are using Ruby >= 3.4 and Rails <= 7.0, you'll need to add the drb gem to your Gemfile
 - if you are using Ruby >= 3.4 and Rails <= 7.1, you'll need to add the mutex_m gem to your Gemfile
+- if you are using Ruby >= 4.1 and Rails 6.0 - 7.1 or 8.0, you'll need to add `gem "json", "< 3"` to your Gemfile, because those Rails versions don't work with json 3.x
 
 ## Contributing & Development
 
