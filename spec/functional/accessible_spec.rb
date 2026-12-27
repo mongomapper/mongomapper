@@ -39,6 +39,46 @@ describe "Accessible" do
       Doc().accessible_attributes?.should be(false)
     end
 
+    context "declared with String names" do
+      before do
+        @string_class = Doc do
+          key :name, String
+          key :admin, Boolean, :default => false
+
+          attr_accessible 'name'
+        end
+      end
+
+      it "should store the names as symbols" do
+        @string_class.accessible_attributes.should == [:name].to_set
+      end
+
+      it "should merge with Symbol names without duplicates" do
+        @string_class.attr_accessible :name, 'role'
+        @string_class.accessible_attributes.should == [:name, :role].to_set
+      end
+
+      it "should allow only accessible attributes on mass assignment" do
+        [[:name, :admin], ['name', 'admin']].each do |name, admin|
+          doc = @string_class.new(name => 'John', admin => true)
+          doc.name.should == 'John'
+          doc.admin.should be_falsey
+
+          doc.attributes = {name => 'Jack', admin => true}
+          doc.name.should == 'Jack'
+          doc.admin.should be_falsey
+
+          doc.update_attributes(name => 'Jim', admin => true)
+          doc.reload.name.should == 'Jim'
+          doc.admin.should be_falsey
+
+          doc.update_attributes!(name => 'Joe', admin => true)
+          doc.reload.name.should == 'Joe'
+          doc.admin.should be_falsey
+        end
+      end
+    end
+
     it "should assign inaccessible attribute through accessor" do
       @doc.admin = true
       @doc.admin.should be_truthy

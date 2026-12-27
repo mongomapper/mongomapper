@@ -2,6 +2,21 @@
 
 require 'spec_helper'
 
+module KeysSpec
+  class Animal
+    include MongoMapper::Document
+    key :name, String
+  end
+
+  class Dog < Animal; end
+  class Puppy < Dog; end
+
+  class Unrelated
+    include MongoMapper::Document
+    key :name, String
+  end
+end
+
 describe "Key" do
   context ".new with no id and _id of type integer" do
     it "should not error" do
@@ -122,6 +137,94 @@ describe "Key" do
   context ".load" do
     it "should return nil if argument is nil" do
       Doc().load(nil).should be_nil
+    end
+
+    context "with _type" do
+      def load_type(type, klass = KeysSpec::Animal)
+        klass.load('_type' => type, 'name' => 'Rex')
+      end
+
+      it "should instantiate the class itself" do
+        load_type('KeysSpec::Animal').should be_instance_of(KeysSpec::Animal)
+      end
+
+      it "should instantiate a subclass" do
+        doc = load_type('KeysSpec::Dog')
+        doc.should be_instance_of(KeysSpec::Dog)
+        doc.name.should == 'Rex'
+      end
+
+      it "should instantiate a deeper descendant" do
+        load_type('KeysSpec::Puppy').should be_instance_of(KeysSpec::Puppy)
+      end
+
+      it "should fall back to self for a superclass" do
+        load_type('KeysSpec::Animal', KeysSpec::Dog).should be_instance_of(KeysSpec::Dog)
+      end
+
+      it "should fall back to self for an unrelated document class" do
+        doc = load_type('KeysSpec::Unrelated')
+        doc.should be_instance_of(KeysSpec::Animal)
+        doc.name.should == 'Rex'
+      end
+
+      ['Object', 'String', 'File', 'MongoMapper', 'Kernel', 'KeysSpec::Missing', 'not a constant', ''].each do |type|
+        it "should fall back to self for #{type.inspect}" do
+          load_type(type).should be_instance_of(KeysSpec::Animal)
+        end
+      end
+
+      [nil, 123, {}, [], true].each do |type|
+        it "should fall back to self for the non-String #{type.inspect}" do
+          load_type(type).should be_instance_of(KeysSpec::Animal)
+        end
+      end
+    end
+  end
+
+  context "with a private writer" do
+    before do
+      @klass = Doc do
+        key :name, String
+        attr_reader :calls
+
+        def nickname=(value)
+          self.name = value
+        end
+
+      private
+
+        def secret=(value)
+          (@calls ||= []) << value
+        end
+      end
+    end
+
+    it "should not invoke it through #attributes=" do
+      doc = @klass.new
+      doc.attributes = {:secret => 'x', :name => 'John'}
+      doc.calls.should be_nil
+      doc.name.should == 'John'
+    end
+
+    it "should not invoke it when loading from the database" do
+      @klass.load('secret' => 'x').calls.should be_nil
+    end
+
+    it "should not invoke it through #update_attribute" do
+      doc = @klass.new
+      doc.should_not_receive(:save)
+      lambda { doc.update_attribute(:secret, 'x') }.should raise_error(NoMethodError, /private method/)
+      doc.calls.should be_nil
+    end
+
+    it "should still invoke public writers that are not keys" do
+      doc = @klass.new
+      doc.attributes = {:nickname => 'Johnny'}
+      doc.name.should == 'Johnny'
+
+      doc.update_attribute(:nickname, 'Jack').should be_truthy
+      doc.reload.name.should == 'Jack'
     end
   end
 

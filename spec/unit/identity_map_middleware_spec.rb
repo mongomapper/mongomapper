@@ -96,9 +96,51 @@ module IdentityMapSpec
     end
 
     context "when the request raises an error" do
-      it "should clear the identity map" do
-        MongoMapper::Plugins::IdentityMap.should_receive(:clear).once
+      # Records the identity map state seen by the app, then raises.
+      def failing_middleware(error)
+        MongoMapper::Middleware::IdentityMap.new lambda { |env|
+          MongoMapper::Plugins::IdentityMap.should be_enabled
+          MongoMapper::Plugins::IdentityMap.repository['hello'] = 'world'
+          raise error
+        }
+      end
+
+      it "should clear the identity map before and after the request" do
+        MongoMapper::Plugins::IdentityMap.should_receive(:clear).twice
         get '/fail' rescue nil
+      end
+
+      it "should re-raise the original exception" do
+        error = RuntimeError.new("FAIL!")
+        raised = begin
+          failing_middleware(error).call({})
+          nil
+        rescue => e
+          e
+        end
+        raised.should equal(error)
+      end
+
+      it "should leave the identity map disabled if it was disabled" do
+        lambda { failing_middleware(RuntimeError.new("FAIL!")).call({}) }.should raise_error("FAIL!")
+        MongoMapper::Plugins::IdentityMap.should_not be_enabled
+      end
+
+      it "should leave the identity map enabled if it was enabled" do
+        MongoMapper::Plugins::IdentityMap.enabled = true
+        lambda { failing_middleware(RuntimeError.new("FAIL!")).call({}) }.should raise_error("FAIL!")
+        MongoMapper::Plugins::IdentityMap.should be_enabled
+      end
+
+      it "should empty the repository" do
+        lambda { failing_middleware(RuntimeError.new("FAIL!")).call({}) }.should raise_error("FAIL!")
+        MongoMapper::Plugins::IdentityMap.repository.should be_empty
+      end
+
+      it "should clean up after exceptions that are not StandardErrors" do
+        lambda { failing_middleware(NotImplementedError.new("FAIL!")).call({}) }.should raise_error(NotImplementedError)
+        MongoMapper::Plugins::IdentityMap.should_not be_enabled
+        MongoMapper::Plugins::IdentityMap.repository.should be_empty
       end
     end
   end

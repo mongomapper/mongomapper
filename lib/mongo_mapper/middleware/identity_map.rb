@@ -35,7 +35,17 @@ module MongoMapper
         MongoMapper::Plugins::IdentityMap.clear
         enabled = MongoMapper::Plugins::IdentityMap.enabled
         MongoMapper::Plugins::IdentityMap.enabled = true
-        status, headers, body = @app.call(env)
+
+        begin
+          status, headers, body = @app.call(env)
+        rescue Exception
+          # No body is returned, so Body#close will never run. Clean up here or
+          # the identity map stays enabled for later requests on this thread.
+          MongoMapper::Plugins::IdentityMap.enabled = enabled
+          MongoMapper::Plugins::IdentityMap.clear
+          raise
+        end
+
         [status, headers, Body.new(body, enabled)]
       end
     end

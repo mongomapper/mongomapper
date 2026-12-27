@@ -95,5 +95,45 @@ describe "Inspect" do
         doc.inspect.should =~ /job: "Software Engineer", phone_number: "09011110000"/
       end
     end
+
+    if ActiveSupport.version >= Gem::Version.new("6.0")
+      context "changed after an earlier #inspect" do
+        before do
+          @doc = Doc('User') do
+            key :email, String
+            key :ssn, String
+          end.new(:email => 'mongomapper@example.com', :ssn => '123')
+
+          @doc.inspect.should =~ /email: \[FILTERED\], ssn: "123"/
+        end
+
+        it "should filter attributes added by reassignment" do
+          MongoMapper.filter_attributes += [:ssn]
+          @doc.inspect.should =~ /email: \[FILTERED\], ssn: \[FILTERED\]/
+        end
+
+        it "should filter attributes added by in-place mutation" do
+          MongoMapper.filter_attributes << :ssn
+          @doc.inspect.should =~ /email: \[FILTERED\], ssn: \[FILTERED\]/
+        end
+
+        it "should stop filtering removed attributes" do
+          MongoMapper.filter_attributes = [:ssn]
+          @doc.inspect.should =~ /email: "mongomapper@example.com", ssn: \[FILTERED\]/
+        end
+
+        it "should filter attributes appended when none were configured" do
+          MongoMapper.filter_attributes = nil
+          @doc.inspect.should =~ /ssn: "123"/
+          MongoMapper.filter_attributes << :ssn
+          @doc.inspect.should =~ /ssn: \[FILTERED\]/
+        end
+
+        it "should reuse the filter while filter_attributes is unchanged" do
+          ActiveSupport::ParameterFilter.should_not_receive(:new)
+          @doc.inspect
+        end
+      end
+    end
   end
 end

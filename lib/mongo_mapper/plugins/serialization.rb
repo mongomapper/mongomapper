@@ -38,7 +38,9 @@ module MongoMapper
         end
 
         hash = attribute_names.sort.inject({}) do |hash, name|
-          value = send(name)
+          # Never invoke non-public methods. A key without a public reader is
+          # serialized from its stored value instead.
+          value = !respond_to?(name) && keys.key?(name) ? self[name] : public_send(name)
           hash[name] = if value.is_a?(Array)
             value.map {|v| v.respond_to?(:serializable_hash) ? v.serializable_hash : v }
           elsif value.respond_to?(:serializable_hash)

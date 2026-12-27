@@ -12,7 +12,7 @@ module MongoMapper
       module ClassMethods
         def attr_accessible(*attrs)
           raise AccessibleOrProtected.new(name) if try(:protected_attributes?)
-          self._accessible_attributes = Set.new(attrs) + (_accessible_attributes || [])
+          self._accessible_attributes = Set.new(attrs.map(&:to_sym)) + (_accessible_attributes || [])
         end
 
         def accessible_attributes(*)

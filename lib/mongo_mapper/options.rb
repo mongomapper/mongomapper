@@ -9,7 +9,7 @@ module MongoMapper
 
     # @api public
     def filter_attributes
-      @filter_attributes || []
+      @filter_attributes ||= []
     end
   end
 end

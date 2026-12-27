@@ -44,6 +44,43 @@ describe 'A document with protected attributes' do
     end.protected_attributes.should == [:user_id].to_set
   end
 
+  context "declared with String names" do
+    before do
+      @string_class = Doc do
+        key :name, String
+        key :admin, Boolean, :default => false
+
+        attr_protected 'admin'
+      end
+    end
+
+    it "should store the names as symbols" do
+      @string_class.protected_attributes.should == [:admin].to_set
+    end
+
+    it "should merge with Symbol names without duplicates" do
+      @string_class.attr_protected :admin, 'role'
+      @string_class.protected_attributes.should == [:admin, :role].to_set
+    end
+
+    it "should ignore the attribute on mass assignment" do
+      [:admin, 'admin'].each do |name|
+        doc = @string_class.new(:name => 'John', name => true)
+        doc.admin.should be_falsey
+        doc.name.should == 'John'
+
+        doc.attributes = {name => true}
+        doc.admin.should be_falsey
+
+        doc.update_attributes(name => true)
+        doc.reload.admin.should be_falsey
+
+        doc.update_attributes!(name => true)
+        doc.reload.admin.should be_falsey
+      end
+    end
+  end
+
   it "should assign protected attribute through accessor" do
     @doc.admin = true
     @doc.admin.should be_truthy
