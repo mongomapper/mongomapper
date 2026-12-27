@@ -353,4 +353,52 @@ describe "Dirty" do
       end
     end
   end
+
+  context "respond_to? and blank checks" do
+    before do
+      pet = EDoc('Pet') { key :name, String }
+      @document.key :owner_id, ObjectId
+      @document.many :pets, :class => pet
+      @document.one :mascot, :class => pet
+      @doc = @document.new(:phrase => 'hi')
+    end
+
+    it "should be present without serializing the document" do
+      @doc.should_not_receive(:to_mongo)
+      @doc.should_not_receive(:attributes)
+      @doc.present?.should be(true)
+      @doc.blank?.should be(false)
+      @doc.presence.should equal(@doc)
+      @doc.respond_to?(:not_a_method).should be(false)
+    end
+
+    it "should still honour a user defined empty?" do
+      @document.class_eval { def empty?; true; end }
+      @doc.present?.should be(false)
+    end
+
+    it "should match the names in attributes" do
+      names = %w(_id phrase paragraph para owner_id pets mascot dashed-name missing empty?)
+      check = lambda do |doc|
+        names.each do |name|
+          [name, doc.send(:attribute_method?, name)].should == [name, doc.attributes.include?(name)]
+        end
+      end
+
+      check.call(@doc)
+      check.call(@document.new('dashed-name' => 'y', :paragraph => 'x', :pets => [{:name => 'a'}], :mascot => {:name => 'b'}))
+    end
+
+    it "should respond to dynamic keys that have a value" do
+      @doc[:nickname] = 'Bob'
+      @doc.should respond_to(:nickname)
+      @doc.nickname.should == 'Bob'
+    end
+
+    it "should work with static keys" do
+      @document.static_keys = true
+      @doc.present?.should be(true)
+      @doc.respond_to?(:missing).should be(false)
+    end
+  end
 end
