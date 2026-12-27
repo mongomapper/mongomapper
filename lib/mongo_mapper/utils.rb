@@ -11,9 +11,12 @@ module MongoMapper
 
     def self.filter_param(name, raw_value)
       if ActiveSupport.version >= Gem::Version.new("6.0")
-        @filter ||= begin
+        # Rebuild when filter_attributes was reassigned or mutated in place.
+        if @filter.nil? || @filter_attributes_snapshot != MongoMapper.filter_attributes
           require "active_support/parameter_filter"
-          ActiveSupport::ParameterFilter.new(MongoMapper.filter_attributes)
+          snapshot = MongoMapper.filter_attributes.dup
+          @filter = ActiveSupport::ParameterFilter.new(snapshot)
+          @filter_attributes_snapshot = snapshot
         end
         @filter.filter_param(name, raw_value)
       else

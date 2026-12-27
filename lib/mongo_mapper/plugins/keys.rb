@@ -119,14 +119,21 @@ module MongoMapper
         # load is overridden in identity map to ensure same objects are loaded
         def load(attrs, with_cast = false)
           return nil if attrs.nil?
-          begin
-            attrs['_type'] ? attrs['_type'].constantize : self
-          rescue NameError
-            self
-          end.allocate.initialize_from_database(attrs, with_cast)
+          class_for_type(attrs['_type']).allocate.initialize_from_database(attrs, with_cast)
         end
 
       private
+
+        # _type comes from stored (possibly user supplied) data, so only honor
+        # it when it names this class or one of its subclasses.
+        def class_for_type(type)
+          return self unless type.is_a?(String)
+
+          klass = type.constantize
+          klass.is_a?(Class) && klass <= self ? klass : self
+        rescue NameError
+          self
+        end
 
         def key_accessors_module_defined?
           # :nocov:
@@ -348,7 +355,7 @@ module MongoMapper
 
         attrs.each_pair do |key, value|
           if respond_to?(:"#{key}=")
-            self.send(:"#{key}=", value)
+            self.public_send(:"#{key}=", value)
           else
             self[key] = value
           end
@@ -404,7 +411,7 @@ module MongoMapper
       end
 
       def update_attribute(name, value)
-        self.send(:"#{name}=", value)
+        self.public_send(:"#{name}=", value)
         save(:validate => false)
       end
 
@@ -485,7 +492,7 @@ module MongoMapper
 
         attrs.each do |key, value|
           if !@__mm_keys.key?(key) && respond_to?(:"#{key}=")
-            self.send(:"#{key}=", value)
+            self.public_send(:"#{key}=", value)
           else
             internal_write_key key, value, with_cast
           end

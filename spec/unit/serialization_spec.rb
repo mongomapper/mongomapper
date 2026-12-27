@@ -55,6 +55,50 @@ module Serialization
       )
     end
 
+    context "#serializable_hash with private methods" do
+      before do
+        @document = EDoc do
+          key :name, String
+          key :token, String
+          attr_reader :calls
+
+          def shout
+            name.upcase
+          end
+
+        private
+
+          def token
+            (@calls ||= []) << :token
+            'from private method'
+          end
+
+          def secret
+            (@calls ||= []) << :secret
+          end
+        end
+        @instance = @document.new(:name => 'John', :token => 'abc')
+      end
+
+      it "should ignore private methods given in :methods" do
+        hash = @instance.serializable_hash(:methods => [:secret, :shout])
+        hash.should_not have_key('secret')
+        hash['shout'].should == 'JOHN'
+        @instance.calls.should be_nil
+      end
+
+      it "should not invoke private methods named by serializable_attributes" do
+        @instance.stub(:serializable_attributes).and_return(['name', 'secret'])
+        lambda { @instance.serializable_hash }.should raise_error(NoMethodError, /private method/)
+        @instance.calls.should be_nil
+      end
+
+      it "should use the stored value of a key whose reader is private" do
+        @instance.serializable_hash['token'].should == 'abc'
+        @instance.calls.should be_nil
+      end
+    end
+
     context "#serializable_hash" do
       before do
         @user1 = User.new(:name => 'Brandon')
