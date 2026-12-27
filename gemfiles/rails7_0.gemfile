@@ -3,6 +3,9 @@ gemspec :path => '../'
 
 gem 'rails', '~> 7.0.0', group: :test
 
+# activesupport 7.0 passes the quirks_mode option to JSON.generate, which json 3.0 rejects.
+gem 'json', '< 3'
+
 if RUBY_VERSION >= '3.4'
   # activesupport 7.0 depends on the drb gem, which has been extracted as a bundled gem since Ruby 3.4.
   gem 'drb'
