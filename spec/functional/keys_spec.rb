@@ -332,6 +332,45 @@ describe "Keys" do
         AliasedKeyModel.where(:badkey => "whee!").criteria_hash.keys.should == [:badkey]
       end
 
+      %w[$and $or $nor].each do |operator|
+        it "should dealias keys inside of #{operator}" do
+          AliasedKeyModel.where(operator => [{:foo => "whee!"}, {:bar => "nope"}]).criteria_hash.should == {
+            operator.to_sym => [{"f" => "whee!"}, {:bar => "nope"}]
+          }
+        end
+      end
+
+      it "should dealias keys inside of nested logical operators" do
+        AliasedKeyModel.where(:$and => [{:$or => [{:foo => 1}, {:$nor => [{:foo.gt => 2}]}]}]).criteria_hash.should == {
+          :$and => [{:$or => [{"f" => 1}, {:$nor => [{"f" => {:$gt => 2}}]}]}]
+        }
+      end
+
+      it "should not dealias literal values inside of arrays" do
+        values = [{:foo => 1}, {"foo" => 2}]
+
+        [:$in, :$nin, :$all].each do |operator|
+          AliasedKeyModel.where(:foo => {operator => values}).criteria_hash.should == {"f" => {operator => values}}
+          AliasedKeyModel.where(:$or => [{:foo => {operator => values}}]).criteria_hash.should == {
+            :$or => [{"f" => {operator => values}}]
+          }
+        end
+      end
+
+      it "should not modify the criteria when dealiasing" do
+        criteria = {:$or => [{:foo => 1}]}
+        AliasedKeyModel.dealias_keys(criteria).should == {:$or => [{"f" => 1}]}
+        criteria.should == {:$or => [{:foo => 1}]}
+      end
+
+      it "should find documents by aliased keys inside of logical operators" do
+        AliasedKeyModel.create(:foo => "other")
+
+        AliasedKeyModel.where(:$or => [{:foo => "whee!"}, {:foo => "nope"}]).map(&:foo).should == ["whee!"]
+        AliasedKeyModel.where(:$and => [{:foo.nin => ["other"]}, {:foo => "whee!"}]).count.should == 1
+        AliasedKeyModel.where(:$nor => [{:foo => "whee!"}]).map(&:foo).should == ["other"]
+      end
+
       it "should serialize to JSON with full keys" do
         AliasedKeyModel.first.as_json.tap do |json|
           json.should have_key "foo"

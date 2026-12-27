@@ -9,6 +9,10 @@ module MongoMapper
 
       IS_RUBY_1_9 = method(:const_defined?).arity == 1
 
+      # Operators whose value is an array of criteria hashes, as opposed to an
+      # array of literal values ($in, $nin, $all, ...).
+      LOGICAL_OPERATORS = %w[$and $or $nor].freeze
+
       included do
         extend ActiveSupport::DescendantsTracker
         key :_id, ObjectId, :default => lambda { BSON::ObjectId.new }
@@ -41,7 +45,13 @@ module MongoMapper
           hash.each do |k, v|
             key = keys[k.to_s]
             name = key && key.abbr || k
-            out[name] = k.to_s.match(/^\$/) && v.is_a?(Hash) ? dealias_keys(v) : v
+            out[name] = if k.to_s.match(/^\$/) && v.is_a?(Hash)
+              dealias_keys(v)
+            elsif LOGICAL_OPERATORS.include?(k.to_s) && v.is_a?(Array)
+              v.map { |clause| clause.is_a?(Hash) ? dealias_keys(clause) : clause }
+            else
+              v
+            end
           end
           out
         end
