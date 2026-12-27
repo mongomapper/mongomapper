@@ -104,6 +104,14 @@ describe "Single collection inheritance (document)" do
         DocSCIOrphan.should_not be_single_collection_inherited
       end
 
+      it "should clear single_collection_parent" do
+        DocSCIOrphan.single_collection_parent.should be_nil
+      end
+
+      it "should be its own single_collection_root" do
+        DocSCIOrphan.single_collection_root.should == DocSCIOrphan
+      end
+
       it "should remove the _type key" do
         DocParent.keys.should_not have_key "_type"
         DocSCIOrphan.keys.should_not have_key "_type"
@@ -122,6 +130,11 @@ describe "Single collection inheritance (document)" do
         it "should reinstate SCI" do
           DocSCIOrphan.should_not be_single_collection_inherited
           DocSCIOrphanChild.should be_single_collection_inherited
+        end
+
+        it "should use the subclass as the parent and root" do
+          DocSCIOrphanChild.single_collection_parent.should == DocSCIOrphan
+          DocSCIOrphanChild.single_collection_root.should == DocSCIOrphan
         end
 
         it "should have the _type key" do

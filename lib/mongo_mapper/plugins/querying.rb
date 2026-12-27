@@ -167,7 +167,7 @@ module MongoMapper
             end
           end
 
-          find_query = { :_id => id }
+          find_query = { :_id => id }.merge(shard_key_filter)
 
           update_query = {}
           update_query["$set"] = set_values if set_values.any?

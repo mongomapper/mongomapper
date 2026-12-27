@@ -49,8 +49,8 @@ module MongoMapper
           hash = args.pop
           ids = args
 
-          push_values = hash.inject({}) do |hsh, (key, values)|
-            { key => { '$each' => values } }
+          push_values = hash.each_with_object({}) do |(key, values), hsh|
+            hsh[key] = { '$each' => values }
           end
 
           modifier_update('$addToSet', [ids, push_values].flatten)
@@ -144,8 +144,8 @@ module MongoMapper
       def push_all(hash, options=nil)
         Kernel.warn "push_all no longer supported. use $push with $each"
 
-        push_values = hash.inject({}) do |hsh, (key, values)|
-          { key => { '$each' => values } }
+        push_values = hash.each_with_object({}) do |(key, values), hsh|
+          hsh[key] = { '$each' => values }
         end
 
         self.class.push({:_id => id}, push_values, options)
