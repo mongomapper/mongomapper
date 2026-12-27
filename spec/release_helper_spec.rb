@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Runs without MongoDB: only exercises the release helpers used by `rake release`.
 require File.expand_path('../../rakelib/release_runner', __FILE__)
 

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe "Dirty" do
@@ -168,7 +170,7 @@ describe "Dirty" do
 
   context "will_change!" do
     it "should mark changes" do
-      doc = @document.create(:phrase => 'Foo')
+      doc = @document.create(:phrase => +'Foo')
 
       doc.phrase << 'bar'
       doc.phrase_changed?.should be_falsey

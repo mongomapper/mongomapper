@@ -1,6 +1,8 @@
+# encoding: UTF-8
+# frozen_string_literal: true
+
 require 'active_support/core_ext/time/zones'
 
-# encoding: UTF-8
 module MongoMapper
   module Extensions
     module Time

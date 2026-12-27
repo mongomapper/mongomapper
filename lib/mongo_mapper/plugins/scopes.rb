@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 module MongoMapper
   module Plugins
     module Scopes
@@ -132,7 +134,7 @@ module MongoMapper
             scope
         end
 
-        RESTRICTED_CLASS_METHODS = %w(private public protected allocate new name parent superclass)
+        RESTRICTED_CLASS_METHODS = %w(private public protected allocate new name parent superclass).freeze
         private_constant :RESTRICTED_CLASS_METHODS
 
         def dangerous_class_method?(method_name)

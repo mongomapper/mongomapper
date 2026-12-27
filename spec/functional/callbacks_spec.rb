@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 module CallbacksSupport
@@ -38,7 +40,7 @@ describe "Callbacks" do
     :before_create,
     :after_create,
     :after_save
-  ]
+  ].freeze
 
   UpdateCallbackOrder = [
     :before_validation,
@@ -47,7 +49,7 @@ describe "Callbacks" do
     :before_update,
     :after_update,
     :after_save
-  ]
+  ].freeze
 
   context "Defining and running callbacks on documents" do
     before do

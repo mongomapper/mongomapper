@@ -1,9 +1,11 @@
+# frozen_string_literal: true
+
 require 'set'
 
 module MongoMapper
   module Plugins
     module Dumpable
-      DUMP_BLACKLIST = Set.new([:@errors])
+      DUMP_BLACKLIST = Set.new([:@errors]).freeze
 
       def marshal_dump
         instance_variables.map(&:to_sym).inject({}) do |h, var|

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 def run_spec(file)
   unless File.exist?(file)
     puts "#{file} does not exist"

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Small, dependency-free helpers used by the release tasks (see
 # rakelib/release_runner.rb). Kept Ruby 2.4 compatible and free of git/network
 # access so they can be unit tested (see spec/release_helper_spec.rb).
@@ -165,7 +167,7 @@ module ReleaseHelper
         "- PR-#{pr[:number]} #{pr[:author]} #{changelog_description(pr[:title])}"
     end
 
-    text = "## #{version} - #{date}\n\n"
+    text = +"## #{version} - #{date}\n\n"
     CHANGELOG_GROUPS.each do |group|
       text << "### #{group}:\n\n#{groups[group].join("\n")}\n\n" if groups[group]
     end

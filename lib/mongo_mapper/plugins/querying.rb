@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 require 'mongo_mapper/plugins/querying/decorated_plucky_query'
 
 module MongoMapper

@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 # :nocov:
 module Kernel
   # Returns the object's singleton class.

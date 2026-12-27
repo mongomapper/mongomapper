@@ -1,9 +1,11 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 module MongoMapper
   module Plugins
     module Keys
       class Key
-        RESERVED_KEYS = %w( id class object_id attributes )
+        RESERVED_KEYS = %w( id class object_id attributes ).freeze
         ID_STR = '_id'
 
         attr_accessor :name, :type, :options, :default, :ivar, :abbr, :accessors
