@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 module MongoMapper
   module Plugins
     # Holds weak references to the classes that include a plugin host

@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 module MongoMapper
   module Extensions
     module Boolean
@@ -22,7 +24,7 @@ module MongoMapper
         0       => false,
         0.0     => false,
         nil     => nil
-      }
+      }.freeze
 
       def to_mongo(value)
         Mapping[value]

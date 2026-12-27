@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 describe "Partial Updates" do
@@ -192,7 +194,7 @@ describe "Partial Updates" do
     end
 
     it "should detect in place updates with a string" do
-      @obj.string_field = "foo"
+      @obj.string_field = +"foo"
       @obj.save!
 
       @obj.string_field.gsub!(/foo/, "bar")

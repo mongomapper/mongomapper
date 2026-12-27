@@ -1,4 +1,6 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 require 'active_model/serializers/json'
 require 'active_model/serializers/xml'
 

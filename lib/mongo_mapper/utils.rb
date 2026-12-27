@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module MongoMapper
   module Utils
     def self.get_safe_options(options)

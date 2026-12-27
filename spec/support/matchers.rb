@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 RSpec::Matchers.define :have_error_on do |*args|
   match do |model|
     field = args.dup.shift

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # custom type
 class WindowSize
   attr_reader :width, :height

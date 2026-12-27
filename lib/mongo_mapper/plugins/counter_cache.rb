@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 module MongoMapper
   module Plugins
     # Counter Caching for MongoMapper::Document

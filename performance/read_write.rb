@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # The purpose of this is to check finding, initializing,
 # and creating objects (typecasting times/dates and booleans).
 

@@ -1,8 +1,10 @@
 # encoding: UTF-8
+# frozen_string_literal: true
+
 module MongoMapper
   module Plugins
     module Querying
-      Methods = Plucky::Methods + [:delete, :delete_all, :destroy, :destroy_all, :find!]
+      Methods = (Plucky::Methods + [:delete, :delete_all, :destroy, :destroy_all, :find!]).freeze
 
       class DecoratedPluckyQuery < ::Plucky::Query
         include DynamicQuerying::ClassMethods
