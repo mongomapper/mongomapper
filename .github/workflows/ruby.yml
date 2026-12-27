@@ -387,3 +387,7 @@ jobs:
         path-to-lcov: coverage/lcov.info
         # A Coveralls outage should not fail CI (rake release waits for it).
         fail-on-error: false
+    # Check the merged report, not each job: some lines only run on certain Ruby or
+    # Rails versions. Comes last so that a drop in coverage is still uploaded.
+    - name: Enforce 100% line coverage
+      run: ruby etc/check_coverage.rb coverage/lcov.info
