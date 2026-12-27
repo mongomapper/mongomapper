@@ -10,6 +10,7 @@ module Modifiers
         key :week_count,  Integer, :default => 0
         key :month_count, Integer, :default => 0
         key :tags,        Array
+        key :categories,  Array
       end
     }
 
@@ -20,6 +21,7 @@ module Modifiers
         key :week_count,  Integer, :default => 0
         key :month_count, Integer, :default => 0
         key :tags,        Array
+        key :categories,  Array
       end
     }
 
@@ -265,6 +267,16 @@ module Modifiers
 
           page2.reload
           page2.tags.should == tags
+        end
+
+        it "should update every key when given multiple keys" do
+          page_class.push_all({:title => 'Home'}, :tags => tags, :categories => %w(x y))
+
+          [page, page2].each do |doc|
+            doc.reload
+            doc.tags.should == tags
+            doc.categories.should == %w(x y)
+          end
         end
       end
 
@@ -520,6 +532,23 @@ module Modifiers
 
             page.reload
             page.tags.should == %w(foo bar)
+          end
+
+          it "should update every key when push_all is given multiple keys" do
+            Kernel.stub(:warn)
+            page = page_class.create(:tags => %w(z), :categories => %w(w))
+            page.push_all(:tags => %w(a b), :categories => %w(x y))
+
+            page.reload
+            page.tags.should == %w(z a b)
+            page.categories.should == %w(w x y)
+          end
+
+          it "should not modify the hash passed to push_all" do
+            Kernel.stub(:warn)
+            hash = {:tags => %w(a b), :categories => %w(x y)}
+            page_class.create.push_all(hash)
+            hash.should == {:tags => %w(a b), :categories => %w(x y)}
           end
 
           it "should issue a warning with push_all" do

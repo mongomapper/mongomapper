@@ -43,7 +43,7 @@ module MongoMapper
         def set_collection_name(name)
           if single_collection_inherited?
             single_collection_parent.remove_key :_type
-            single_collection_parent = nil
+            self.single_collection_parent = nil
             @single_collection_inherited = false
           end
           @collection_defined = true
