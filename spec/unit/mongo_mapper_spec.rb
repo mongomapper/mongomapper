@@ -196,4 +196,25 @@ describe "MongoMapper" do
       MongoMapper.filter_attributes.should == filtered_attributes
     end
   end
+
+  context "handle_passenger_forking" do
+    before do
+      @passenger = double('PhusionPassenger')
+      stub_const('PhusionPassenger', @passenger)
+      @connection = double('connection')
+      MongoMapper.stub(:connection).and_return(@connection)
+    end
+
+    it "should reconnect when passenger forks a worker process" do
+      @passenger.should_receive(:on_event).with(:starting_worker_process).and_yield(true)
+      @connection.should_receive(:reconnect).once
+      MongoMapper.handle_passenger_forking
+    end
+
+    it "should not reconnect when the worker process was not forked" do
+      @passenger.should_receive(:on_event).with(:starting_worker_process).and_yield(false)
+      @connection.should_not_receive(:reconnect)
+      MongoMapper.handle_passenger_forking
+    end
+  end
 end

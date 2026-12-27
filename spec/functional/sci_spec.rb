@@ -88,6 +88,31 @@ describe "Single collection inheritance (document)" do
       DocDaughter.collection.name.should == DocParent.collection.name
     end
 
+    context "if the parent gives each subclass its own collection when inherited" do
+      before do
+        @parent = Doc('Parent') do
+          key :_type, String
+
+          def self.inherited(subclass)
+            subclass.set_collection_name 'own_collection'
+            super
+          end
+        end
+        @child = Class.new(@parent)
+      end
+
+      it "should not use SCI" do
+        @child.collection.name.should == 'own_collection'
+        @child.should_not be_single_collection_inherited
+        @child.single_collection_parent.should be_nil
+      end
+
+      it "should remove the _type key" do
+        @parent.key?(:_type).should be_falsey
+        @child.key?(:_type).should be_falsey
+      end
+    end
+
     context "if the subclass changes its collection" do
       before do
         class ::DocSCIOrphan < ::DocParent
@@ -102,6 +127,14 @@ describe "Single collection inheritance (document)" do
       it "should negate SCI" do
         DocSCIOrphan.collection.name.should == "foobars"
         DocSCIOrphan.should_not be_single_collection_inherited
+      end
+
+      it "should clear single_collection_parent" do
+        DocSCIOrphan.single_collection_parent.should be_nil
+      end
+
+      it "should be its own single_collection_root" do
+        DocSCIOrphan.single_collection_root.should == DocSCIOrphan
       end
 
       it "should remove the _type key" do
@@ -122,6 +155,11 @@ describe "Single collection inheritance (document)" do
         it "should reinstate SCI" do
           DocSCIOrphan.should_not be_single_collection_inherited
           DocSCIOrphanChild.should be_single_collection_inherited
+        end
+
+        it "should use the subclass as the parent and root" do
+          DocSCIOrphanChild.single_collection_parent.should == DocSCIOrphan
+          DocSCIOrphanChild.single_collection_root.should == DocSCIOrphan
         end
 
         it "should have the _type key" do

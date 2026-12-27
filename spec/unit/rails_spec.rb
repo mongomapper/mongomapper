@@ -49,6 +49,11 @@ describe "Rails integration" do
         end
       end
 
+      it "should return itself from to_model" do
+        doc = @klass.new
+        doc.to_model.should equal(doc)
+      end
+
       it "should alias new_record? to new?" do
         @klass.new.should be_new_record
       end

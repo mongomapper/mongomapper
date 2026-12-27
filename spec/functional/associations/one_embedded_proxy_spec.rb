@@ -45,6 +45,18 @@ describe "OneEmbeddedProxy" do
     post.author.should == new_author
   end
 
+  it "should convert a document of another class to the association class" do
+    @post_class.one :author, :class => @author_class
+    editor_class = EDoc('Editor') { key :name, String }
+
+    post = @post_class.new
+    post.author = editor_class.new(:name => 'Frank')
+
+    post.author.should be_instance_of(@author_class)
+    post.author.name.should == 'Frank'
+    post.author.post.should == post
+  end
+
   it "should not have problem loading root document if embedded one is nil" do
     @post_class.one :author, :class => @author_class
     post = @post_class.create

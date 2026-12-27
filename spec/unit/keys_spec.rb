@@ -38,6 +38,34 @@ describe "Key" do
     end
   end
 
+  context ".dealias_key" do
+    let(:klass) do
+      Doc do
+        key :foo, String, :abbr => :f
+        key :bar, String
+      end
+    end
+
+    it "should return the abbreviation when the key has one" do
+      klass.dealias_key(:foo).should == "f"
+      klass.dealias_key("foo").should == "f"
+    end
+
+    it "should return the abbreviation when given the abbreviation" do
+      klass.dealias_key(:f).should == "f"
+    end
+
+    it "should return the name when the key has no abbreviation" do
+      klass.dealias_key(:bar).should == :bar
+      klass.dealias_key("bar").should == "bar"
+    end
+
+    it "should return the name when the key is undefined" do
+      klass.dealias_key(:missing).should == :missing
+      klass.dealias_key("missing").should == "missing"
+    end
+  end
+
   context "#assign" do
     it "should raise a deprecation warning" do
       klass = Doc() do

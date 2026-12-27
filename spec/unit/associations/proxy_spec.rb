@@ -121,4 +121,43 @@ describe "Proxy" do
       @proxy.hash.should_not == @nil_proxy.hash
     end
   end
+
+  context "when the target document can not be found" do
+    before do
+      not_found = Module.new do
+        def find_target
+          raise MongoMapper::DocumentNotFound
+        end
+      end
+      @proxy_class      = Class.new(MongoMapper::Plugins::Associations::Proxy) { include not_found }
+      @collection_class = Class.new(MongoMapper::Plugins::Associations::Collection) { include not_found }
+    end
+
+    it "should read as nil and stay unloaded" do
+      proxy = @proxy_class.new(@owner, @association)
+      proxy.read.should be_nil
+      proxy.should_not be_loaded
+    end
+
+    it "should behave as an empty array for collections" do
+      proxy = @collection_class.new(@owner, @association)
+      proxy.to_a.should == []
+      proxy.size.should == 0
+      proxy.should be_empty
+    end
+  end
+
+  context "abstract methods" do
+    before do
+      @abstract = MongoMapper::Plugins::Associations::Proxy.new(@owner, @association)
+    end
+
+    it "should require subclasses to implement replace" do
+      lambda { @abstract.replace([]) }.should raise_error(NotImplementedError)
+    end
+
+    it "should require subclasses to implement find_target" do
+      lambda { @abstract.read }.should raise_error(NotImplementedError)
+    end
+  end
 end
