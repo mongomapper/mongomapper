@@ -89,8 +89,21 @@ module Serialization
 
       it "should not invoke private methods named by serializable_attributes" do
         @instance.stub(:serializable_attributes).and_return(['name', 'secret'])
-        lambda { @instance.serializable_hash }.should raise_error(NoMethodError, /private method/)
+
+        error = nil
+        begin
+          @instance.serializable_hash
+        rescue NoMethodError => e
+          error = e
+        end
+
+        # Check the calls before touching the error message: on Ruby < 3.3 and
+        # JRuby, building it calls #inspect on the receiver, which invokes the
+        # private reader of the token key.  raise_error with a message pattern
+        # would build it too early.
         @instance.calls.should be_nil
+        error.should be_a(NoMethodError)
+        error.message.should =~ /private method/
       end
 
       it "should use the stored value of a key whose reader is private" do
