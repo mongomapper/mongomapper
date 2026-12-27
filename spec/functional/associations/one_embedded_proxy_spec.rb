@@ -139,4 +139,29 @@ describe "OneEmbeddedProxy" do
     post.author.name.should == 'Frank'
     post.author_name.should == 'Frank'
   end
+
+  context "finding the target" do
+    before do
+      @post_class.one :author, :class => @author_class
+      @post = @post_class.create
+      @proxy = @post.get_proxy(@post_class.associations[:author])
+    end
+
+    it "should be nil without a stored value" do
+      @proxy.send(:find_target).should be_nil
+    end
+
+    # replace casts the attributes into @target right away, so nothing in lib
+    # leaves a raw @value on this proxy (OneEmbeddedPolymorphicProxy does, but it
+    # has its own find_target). Set it directly to get at the lazy loading.
+    it "should load the stored value as a child of the owner" do
+      @proxy.instance_variable_set(:@value, @author_class.new(:name => 'Frank').to_mongo)
+
+      author = @proxy.send(:find_target)
+      author.should be_instance_of(@author_class)
+      author.should_not be_new
+      author.name.should == 'Frank'
+      author._parent_document.should equal(@post)
+    end
+  end
 end
