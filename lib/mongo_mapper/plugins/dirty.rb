@@ -27,6 +27,20 @@ module MongoMapper
 
     private
 
+      # ActiveModel implements this as `attributes.include?(attr_name)`, which
+      # serializes the whole document. It runs on every respond_to? miss, and so
+      # on every blank? / present? call (via respond_to?(:empty?)). Give the same
+      # answer by looking at only the key or embedded association in question.
+      def attribute_method?(attr_name)
+        name = attr_name.to_s
+        key = self.class.unaliased_keys[name]
+        return true if key && (key.type == ObjectId || !read_key(name).nil?)
+
+        embedded_associations.any? do |association|
+          association.name.to_s == name && instance_variable_get(association.ivar)
+        end
+      end
+
       def write_key(key_name, value)
         key_name = unalias_key(key_name)
 
