@@ -24,7 +24,16 @@ if RUBY_PLATFORM != "java"
     end
 
     SimpleCov.start do
-      add_filter 'spec'
+      # Leading slash: a bare 'spec' would also filter out plugins/inspect.rb
+      add_filter '/spec/'
+      add_filter '/rakelib/'
+      # Bundler evaluates the gemspec, which requires version.rb, before any
+      # code here can run, so its two lines can never be measured.
+      add_filter '/lib/mongo_mapper/version.rb'
+      # ERB source for the model generator, not Ruby that gets loaded.
+      add_filter '/templates/'
+      # Report files that no spec loads as uncovered instead of omitting them.
+      track_files 'lib/**/*.rb'
       add_group 'Core',         'lib/mongo_mapper'
       add_group 'Rails',        'lib/rails'
       add_group 'Extensions',   'lib/mongo_mapper/extensions'

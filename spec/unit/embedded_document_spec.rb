@@ -11,6 +11,15 @@ module KeyOverride
 end
 
 describe "EmbeddedDocument" do
+  context "collection level class methods" do
+    it "should not be supported" do
+      klass = EDoc('Embedded')
+      [:connection, :database, :database_name, :collection, :collection_name].each do |method|
+        lambda { klass.send(method) }.should raise_error(MongoMapper::NotSupported)
+      end
+    end
+  end
+
   context "EmbeddedDocuments" do
     before do
       class ::Grandparent

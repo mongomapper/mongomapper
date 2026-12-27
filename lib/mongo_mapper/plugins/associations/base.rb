@@ -65,7 +65,6 @@ module MongoMapper
           @options[:as] || self.name
         end
 
-        # :nocov:
         def proxy_class
           raise NotImplementedError
         end
@@ -73,7 +72,6 @@ module MongoMapper
         def autosave?
           raise NotImplementedError
         end
-        # :nocov:
 
         def setup(model)
         end

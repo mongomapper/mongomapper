@@ -189,6 +189,18 @@ module XmlSerialization
       xml.should match %r{<name>ruby</name>}
     end
 
+    context "serializer" do
+      it "should build attributes from serializable_hash" do
+        serializer = MongoMapper::Plugins::XmlSerializer.new(@contact, :only => [:name, :age])
+        serializer.attributes_hash.should == { 'name' => 'Konata Izumi', 'age' => 16 }
+      end
+
+      it "should not list methods separately, as serializable_hash includes them" do
+        serializer = MongoMapper::Plugins::XmlSerializer.new(@contact, :methods => :label)
+        serializer.serializable_methods.should == []
+      end
+    end
+
     it "should include dynamic attributes" do
       contact = Contact.new(:name => 'John', :age => 27, :foo => 'bar')
       contact['smell'] = 'stinky'

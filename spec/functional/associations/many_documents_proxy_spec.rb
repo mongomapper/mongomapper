@@ -1021,4 +1021,36 @@ describe "ManyDocumentsProxy" do
       end.should raise_error(RuntimeError)
     end
   end
+
+  context "class methods that do not return documents" do
+    before do
+      @owner_class = Doc('Owner')
+      @pet_class = Doc('Pet') do
+        key :name, String
+        key :owner_id, ObjectId
+
+        def self.names
+          all.map(&:name)
+        end
+
+        # Also defined by the Array the proxy wraps.
+        def self.rotate
+          ['class method']
+        end
+      end
+      @owner_class.many :pets, :class => @pet_class, :foreign_key => :owner_id
+
+      @owner = @owner_class.create!
+      @owner.pets.create!(:name => 'Fido')
+      @owner.pets.create!(:name => 'Rex')
+    end
+
+    it "should fall back to the loaded target when it responds to the method" do
+      @owner.pets.rotate.map(&:name).should == %w(Rex Fido)
+    end
+
+    it "should raise NoMethodError when the target does not respond to the method" do
+      lambda { @owner.pets.names }.should raise_error(NoMethodError)
+    end
+  end
 end
