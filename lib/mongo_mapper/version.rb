@@ -2,5 +2,5 @@
 # frozen_string_literal: true
 
 module MongoMapper
-  Version = '0.18.1'
+  Version = '0.19.0'
 end
