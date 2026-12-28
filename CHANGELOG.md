@@ -23,6 +23,46 @@
 
 ### Doc Fixes: -->
 
+## 0.19.0 - 2026-12-27
+
+### Enhancements:
+
+- PR-777 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Automate releases with a single end-to-end rake release command
+- PR-780 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Add GitHub Sponsors funding config
+- PR-782 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Improve SimpleCov coverage tracking, bringing lib/ coverage to 99.36%
+- PR-784 Antony <Antsiscool@users.noreply.github.com> Test on Ruby 4.0 and 4.1 in CI, with json pinned to < 3 for older Rails
+- PR-788 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Add JRuby 10.0 to CI matrix
+- PR-789 Antony <Antsiscool@users.noreply.github.com> Freeze string literals and constants in all Ruby files
+- PR-790 Antony <Antsiscool@users.noreply.github.com> Avoid serializing the whole document in respond_to? and present?
+- PR-791 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Bump plucky dependency to ~> 0.9.0
+- PR-792 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Reach 100% lib/ test coverage
+- PR-793 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Fail CI when lib/ line coverage drops below 100%
+- PR-794 Antony <Antsiscool@users.noreply.github.com> Add BigDecimal support, with keys stored as Decimal128
+
+### Bug Fixes:
+
+- PR-779 Antony <Antsiscool@users.noreply.github.com> Fix loading MongoMapper::Document with GlobalID 1.5
+- PR-781 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Restore Coveralls reporting with a single merged coverage upload
+- PR-783 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Fix dealiasing of abbreviated keys inside of $and, $or and $nor
+- PR-785 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Harden IdentityMap middleware cleanup after exceptions, _type loading, String names in attr_accessible/attr_protected, stale filter_attributes in filter_param, and calls to non-public methods
+- PR-786 Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com> Fix push_all dropping all but the last field, dealias_key raising NameError, partial updates omitting the shard key, and set_collection_name keeping the old single collection parent
+
+### Behavior changes:
+
+**`_type` is validated in `load` (#785).** `load` only honors `_type` when it names the class itself or one of its subclasses. Anything else (an unrelated class, a module, or a parent or sibling loaded through a subclass) now falls back to the class `load` was called on. Normal single collection inheritance and embedded subclasses behave the same.
+
+**Non-public methods are no longer called (#785).** `update_attribute` uses `public_send`, so it raises `NoMethodError` for private and protected setters. `as_json` and `serializable_hash` no longer call private or protected readers; keys without a public reader are serialized from their stored value.
+
+**String names in `attr_accessible` and `attr_protected` work (#785).** Names are normalized to symbols. Previously String names never matched: `attr_protected 'admin'` protected nothing, and `attr_accessible 'name'` blocked `name` too. Now the first is enforced and the second allows mass assignment of `name`. `accessible_attributes` and `protected_attributes` return symbols.
+
+**`attribute_method?` no longer calls `attributes` (#790).** It checks only the key or embedded association in question, so `respond_to?` and `present?` don't serialize the whole document. As a result, names added by a custom `attributes` override are no longer recognized by `attribute_method?`.
+
+**String literals and internal constants are frozen (#789).** This only matters to code that mutates MongoMapper's internal constants in place, which now raises `FrozenError`.
+
+**plucky 0.9.0 changes some queries (#791).** Range criteria expand to `$gte`/`$lte`/`$lt`. `find` treats any Enumerable (Set, Range, Enumerator) as a list of ids and returns an Array; a Hash is still a single id. Conditions on the same field that can't be combined, such as `$nin` or `$gt` with a plain value, are kept as separate `$and` clauses, instead of being turned into `$in` or array values or raising `NoMethodError`. Plain values and `$in` on the same field are still combined into one `$in`. The new `Plucky.safe_duplication` and `Plucky.and_on_key_conflict` flags are opt-in and default to `false`.
+
+**`BigDecimal` keys are now cast (#794).** Previously values were stored as assigned, so `'19.99'` stayed a String. Values are now cast on assignment and load: blank becomes `nil`, non-numeric strings become `0`, and existing strings and floats load as `BigDecimal`. All `BigDecimal` values, including those in untyped keys, are rounded to 34 significant digits, the most Decimal128 can hold. `BigDecimal#to_bson` is only added for early bson 4.x versions that lack it.
+
 ## 0.18.1 - 2026-11-24
 
 ### Enhancements:

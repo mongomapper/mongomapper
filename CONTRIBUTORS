@@ -2,14 +2,15 @@ John Nunemaker <nunemaker@gmail.com>
 Chris Heald <cheald@gmail.com>
 Scott Taylor <scott@railsnewbie.com>
 David A. Cuadrado <krawek@gmail.com>
+Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com>
 Brian Ryckbost <bryckbost@gmail.com>
 Brandon Keepers <brandon@opensoul.org>
 Brandon Keepers <brandon@collectiveidea.com>
 Masato Ikeda <masato.ikeda@gmail.com>
 Brian Hempel <bnhempel@mtu.edu>
+Antony <Antsiscool@users.noreply.github.com>
 James Herdman <james.herdman@gmail.com>
 Steve Richert <steve.richert@gmail.com>
-Scott Taylor <3690+smtlaissezfaire@users.noreply.github.com>
 Frederick Cheung <frederick.cheung@gmail.com>
 Felipe Coury <felipe.coury@gmail.com>
 Srdjan Grubor <sgnn7@sgnn7.org>
@@ -20,7 +21,6 @@ Brian Alexander <balexand@gmail.com>
 Hubert <hubert.lepicki@amberbit.com>
 Andrew Timberlake <andrew@andrewtimberlake.com>
 Haris Amin <aminharis7@gmail.com>
-Antony <Antsiscool@users.noreply.github.com>
 Chris Gaffney <gaffneyc@gmail.com>
 Rune Botten <rbotten@gmail.com>
 ujihisa <ujihisa@users.noreply.github.com>
@@ -94,25 +94,25 @@ shimiwaka <kei_ikeda@r.recruit.co.jp>
 Kevin Shekleton <kevin.shekleton@gmail.com>
 Sam Pohlenz <sam@sampohlenz.com>
 Ryan Angilly <ryan@angilly.com>
-Steve Cohen <steve@yutdut.com>
 Marc Love <marcslove@gmail.com>
+Steve Cohen <steve@yutdut.com>
 Rainux Luo <rainux@gmail.com>
 Elijah Miller <elijah.miller@gmail.com>
 Blake Carlson <blc@punchbowlsoftware.com>
 aledalgrande <aledalgrande@gmail.com>
 Harry Vangberg <harry@vangberg.name>
-Hubert Łępicki <hubert@zorza.(none)>
 Eric Anderson <eric@pixelwareinc.com>
+Hubert Łępicki <hubert@zorza.(none)>
 Jim Garvin <jim@thegarvin.com>
 Jorge H. Cuadrado <kuadrosxx@gmail.com>
 Obie Fernandez and Sandro Turriate <dev+obie+sandro@hashrocket.com>
 Billy Kimble <basslines@gmail.com>
 Ewout <e@ewout.name>
-Darragh Curran <darragh@peelmeagrape.net>
 Michael Dwan <mpdwan@gmail.com>
+Darragh Curran <darragh@peelmeagrape.net>
 Shevaun Coker <shevaun.coker@gmail.com>
-Kevin McFadden <kevin@conceptsahead.com>
 Seth Jeffery <seth@quipper.com>
+Kevin McFadden <kevin@conceptsahead.com>
 dgraham <david.malcom.graham@gmail.com>
 Tim Perkins <tjwp@yesware.com>
 Dave Ott and Durran Jordan <dev+daveott+durran@hashrocket.com>
@@ -121,39 +121,40 @@ Thomas Dmytryk <tdmytryk@fanhattan.com>
 Robert Lowe <robert@iblargz.com>
 Daniel Becker <daniel.becker@me.com>
 Brian Hempel <brian@ihswebdesign.com>
-Mike Dillon <mike.dillon@digisynd.com>
-Houdini <dmitrii.golub@gmail.com>
 Alex Bevilacqua <alex@alexbevi.com>
-José Valim <jose.valim@plataformatec.com.br>
 Michael Cohen <michael@planetcohen.com>
+Houdini <dmitrii.golub@gmail.com>
+José Valim <jose.valim@plataformatec.com.br>
+Mike Dillon <mike.dillon@digisynd.com>
+Brandon Keepers <bkeepers@github.com>
+Pavel Forkert <fxposter@gmail.com>
 Kristine Hines <Hines.Kristine@gmail.com>
 Bethany Marie Soule <bsoule@gmail.com>
 Olle Jonsson <olle.jonsson@gmail.com>
-Brandon Keepers <bkeepers@github.com>
 bhbryant <benjamin@bryantmarkowsky.com>
 Takeshi Kondo <10370988+chaspy@users.noreply.github.com>
-Pavel Forkert <fxposter@gmail.com>
 Jack Chen <chendo@chendo.net>
 Marcel Jackwerth <marcel@northdocks.com>
-thinca <thinca@gmail.com>
 Pablo Torres <tn.pablo@gmail.com>
-Michael Wasser <michael.wasser@bluenodes.com>
+thinca <thinca@gmail.com>
 Alex Heaton <Alex@Heaton.me>
-Bruno Arueira <contato@brunoarueira.com>
-Dima Samodurov <dmitriy.samodurov@sap.com>
-Tad Hosford <tad.hosford@gmail.com>
-Kohei Hasegawa <ameutau@gmail.com>
-Luciano Sousa <ls@lucianosousa.net>
-Nigel Ramsay <nigel.ramsay@abletech.co.nz>
-James Bowles <james.l.bowles@gmail.com>
-Nicolas Viennot <nicolas@viennot.biz>
-Mike Dillon <mike@embody.org>
+Michael Wasser <michael.wasser@bluenodes.com>
 Ray Krueger <raykrueger@gmail.com>
+Mike Dillon <mike@embody.org>
+Nicolas Viennot <nicolas@viennot.biz>
+James Bowles <james.l.bowles@gmail.com>
+Nigel Ramsay <nigel.ramsay@abletech.co.nz>
+Luciano Sousa <ls@lucianosousa.net>
+Kohei Hasegawa <ameutau@gmail.com>
+Tad Hosford <tad.hosford@gmail.com>
+Dima Samodurov <dmitriy.samodurov@sap.com>
+Bruno Arueira <contato@brunoarueira.com>
+jnunemaker <nunemaker@gmail.com>
+Kevin Rood <kevinrood@acceletroncorp.com>
 Wang Li <foxban@gmail.com>
 SteffanPerry <sperry1988@gmail.com>
-Kevin Rood <kevinrood@acceletroncorp.com>
-jnunemaker <nunemaker@gmail.com>
-Joseph Caudle <joseph@josephcaudle.com>
-John Nunemaker <john@github.com>
 Tim Connor & Tim Uruski <pair+tconnor+tim@pivotallabs.com>
+John Nunemaker <john@github.com>
+Joseph Caudle <joseph@josephcaudle.com>
 cursor[bot] <206951365+cursor[bot]@users.noreply.github.com>
+Antsiscool <Antsiscool@users.noreply.github.com>
