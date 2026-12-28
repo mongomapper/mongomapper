@@ -54,14 +54,34 @@ module MongoMapper
 
           # typecast to the new value
           old_value = read_key(key_name)
-          new_value = key.set(value)
+          new_value = key.get(key.set(value))
 
           # only mark changed if really changed value (after typecasting)
-          unless old_value == new_value
+          unless unchanged_value?(key, old_value, new_value)
             attribute_will_change!(key_name)
           end
 
           super
+        end
+      end
+
+      def unchanged_value?(key, old_value, new_value)
+        return false unless old_value == new_value
+        return true unless compared_by_id?(old_value)
+
+        key.set(old_value) == key.set(new_value)
+      end
+
+      # Embedded documents are equal when their ids match, whatever they contain,
+      # unless the class defines its own equality.
+      def compared_by_id?(value)
+        case value
+        when ::Array, ::Set
+          value.any? { |element| compared_by_id?(element) }
+        when ::MongoMapper::EmbeddedDocument
+          value.method(:==).owner == Equality
+        else
+          false
         end
       end
     end
