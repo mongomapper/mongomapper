@@ -321,6 +321,224 @@ describe "Dirty" do
     end
   end
 
+  context "assigning values which are stored in a different form" do
+    # Reloads, so the current value has been cast from its stored form.
+    def stored(doc_class, attributes)
+      doc_class.find(doc_class.create!(attributes).id)
+    end
+
+    def doc_with_key(*key_arguments)
+      Doc('Product') { key(*key_arguments) }.tap { |doc| doc.plugin MongoMapper::Plugins::Dirty }
+    end
+
+    def with_id(embedded, id)
+      embedded.tap { |e| e.id = id }
+    end
+
+    context "with a Set key" do
+      before { @product = stored(doc_with_key(:tags, Set), :tags => Set.new(%w[a b])) }
+
+      it "should not be changed by an equal Set" do
+        @product.tags = Set.new(%w[a b])
+        @product.changed?.should be(false)
+        @product.changes.should == {}
+      end
+
+      it "should not be changed by an equal Set in a different order" do
+        @product.tags = Set.new(%w[b a])
+        @product.changed?.should be(false)
+      end
+
+      it "should not be changed by an Array of the same values" do
+        @product.tags = %w[a b a]
+        @product.changed?.should be(false)
+      end
+
+      it "should not be changed by assigning its own value" do
+        @product.tags = @product.tags
+        @product.changed?.should be(false)
+      end
+
+      it "should be changed by a different Set" do
+        @product.tags = Set.new(%w[a c])
+        @product.changes.should == {'tags' => [Set.new(%w[a b]), Set.new(%w[a c])]}
+      end
+
+      it "should be changed by nil" do
+        @product.tags = nil
+        @product.changes.should == {'tags' => [Set.new(%w[a b]), Set.new]}
+      end
+
+      it "should not be changed when an empty Set is assigned nil" do
+        product = stored(doc_with_key(:tags, Set), {})
+        product.tags = nil
+        product.changed?.should be(false)
+      end
+    end
+
+    context "with a custom type key" do
+      before do
+        @money = Class.new do
+          attr_reader :cents
+
+          def self.to_mongo(value)
+            value.is_a?(self) ? value.cents : value
+          end
+
+          def self.from_mongo(value)
+            value.nil? || value.is_a?(self) ? value : new(value)
+          end
+
+          def initialize(cents)
+            @cents = cents
+          end
+
+          def ==(other)
+            other.class == self.class && other.cents == cents
+          end
+        end
+        @doc = doc_with_key(:price, @money)
+        @product = stored(@doc, :price => @money.new(500))
+      end
+
+      it "should not be changed by an equal value" do
+        @product.price = @money.new(500)
+        @product.changed?.should be(false)
+      end
+
+      it "should not be changed by the stored form of the same value" do
+        @product.price = 500
+        @product.changed?.should be(false)
+      end
+
+      it "should be changed by a different value" do
+        @product.price = @money.new(600)
+        @product.changes.should == {'price' => [@money.new(500), @money.new(600)]}
+      end
+
+      it "should be changed to and from nil" do
+        @product.price = nil
+        @product.changed.should == %w[price]
+
+        product = stored(@doc, {})
+        product.price = @money.new(500)
+        product.changed.should == %w[price]
+      end
+
+      it "should compare the elements of a typecast Array" do
+        MoneyForDirtySpec = @money
+        begin
+          doc = doc_with_key(:prices, Array, :typecast => 'MoneyForDirtySpec')
+          product = stored(doc, :prices => [@money.new(1), @money.new(2)])
+
+          product.prices = [@money.new(1), @money.new(2)]
+          product.changed?.should be(false)
+          product.prices = [@money.new(2), @money.new(1)]
+          product.changed.should == %w[prices]
+        ensure
+          Object.send(:remove_const, :MoneyForDirtySpec)
+        end
+      end
+    end
+
+    context "with an embedded document key" do
+      before do
+        @pet = EDoc('Pet') do
+          key :name, String
+          key :toys, Array
+        end
+        @doc = doc_with_key(:pet, @pet)
+        @owner = stored(@doc, :pet => @pet.new(:name => 'Koda', :toys => %w[ball]))
+        @id = @owner.pet.id
+      end
+
+      it "should not be changed by assigning its own value" do
+        @owner.pet = @owner.pet
+        @owner.changed?.should be(false)
+      end
+
+      it "should not be changed by one with the same id and contents" do
+        @owner.pet = with_id(@pet.new(:name => 'Koda', :toys => %w[ball]), @id)
+        @owner.changed?.should be(false)
+      end
+
+      it "should not be changed by a hash with the same id and contents" do
+        @owner.pet = {'_id' => @id, 'name' => 'Koda', 'toys' => %w[ball]}
+        @owner.changed?.should be(false)
+      end
+
+      it "should be changed by one with the same id and different contents" do
+        @owner.pet = with_id(@pet.new(:name => 'Rex', :toys => %w[ball]), @id)
+        @owner.changed.should == %w[pet]
+        @owner.changes['pet'].map(&:name).should == %w[Koda Rex]
+      end
+
+      it "should be changed by one with the same id and different nested contents" do
+        @owner.pet = with_id(@pet.new(:name => 'Koda', :toys => %w[ball rope]), @id)
+        @owner.changed.should == %w[pet]
+      end
+
+      it "should be changed by one with a different id and the same contents" do
+        @owner.pet = @pet.new(:name => 'Koda', :toys => %w[ball])
+        @owner.changed.should == %w[pet]
+      end
+
+      it "should be changed to and from nil" do
+        @owner.pet = nil
+        @owner.changed.should == %w[pet]
+
+        owner = stored(@doc, {})
+        owner.pet = @pet.new(:name => 'Koda')
+        owner.changed.should == %w[pet]
+      end
+
+      it "should use the equality the class defines" do
+        @pet.class_eval do
+          def ==(other)
+            other.is_a?(self.class) && other.name == name
+          end
+        end
+
+        @owner.pet = @pet.new(:name => 'Koda')
+        @owner.changed?.should be(false)
+        @owner.pet = with_id(@pet.new(:name => 'Rex'), @id)
+        @owner.changed.should == %w[pet]
+      end
+    end
+
+    [Array, Set].each do |collection|
+      context "with #{collection == Array ? 'an' : 'a'} #{collection} of embedded documents" do
+        before do
+          PetForDirtySpec = EDoc('PetForDirtySpec') { key :name, String }
+          @doc = doc_with_key(:pets, collection, :typecast => 'PetForDirtySpec')
+          @owner = stored(@doc, :pets => collection.new([pet('Koda'), pet('Rex')]))
+          @ids = @owner.pets.map(&:id)
+        end
+
+        after { Object.send(:remove_const, :PetForDirtySpec) }
+
+        def pet(name)
+          PetForDirtySpec.new(:name => name)
+        end
+
+        it "should not be changed by the same documents" do
+          @owner.pets = collection.new([with_id(pet('Koda'), @ids[0]), with_id(pet('Rex'), @ids[1])])
+          @owner.changed?.should be(false)
+        end
+
+        it "should be changed when one has the same id and different contents" do
+          @owner.pets = collection.new([with_id(pet('Koda'), @ids[0]), with_id(pet('Max'), @ids[1])])
+          @owner.changed.should == %w[pets]
+        end
+
+        it "should be changed when one is removed" do
+          @owner.pets = collection.new([with_id(pet('Koda'), @ids[0])])
+          @owner.changed.should == %w[pets]
+        end
+      end
+    end
+  end
+
   context "Embedded documents" do
     before do
       @edoc = EDoc('Duck') { key :name, String }
