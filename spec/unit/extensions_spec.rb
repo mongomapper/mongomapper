@@ -75,6 +75,24 @@ describe "Support" do
     end
   end
 
+  context "BigDecimal serialization for early bson 4.x versions" do
+    # Bind the methods directly, as newer bson versions define their own.
+    def call(name, value)
+      MongoMapper::Extensions::BigDecimal::Serialization.instance_method(name).bind(value).call
+    end
+
+    it "should have the bson type of a Decimal128" do
+      call(:bson_type, BigDecimal('1.5')).should == BSON::Decimal128::BSON_TYPE
+    end
+
+    it "should serialize as a Decimal128" do
+      ['1.5', '-20', '0', '1e-10', 'NaN', '-Infinity'].each do |string|
+        buffer = BSON::ByteBuffer.new(call(:to_bson, BigDecimal(string)).to_s)
+        BSON::Decimal128.from_bson(buffer).to_big_decimal.to_s.should == BigDecimal(string).to_s
+      end
+    end
+  end
+
   context "Binary.to_mongo" do
     it "should convert to binary if not binary" do
       Binary.to_mongo('asdfsadasdfs').is_a?(BSON::Binary).should be_truthy

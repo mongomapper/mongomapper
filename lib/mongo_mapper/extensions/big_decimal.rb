@@ -33,10 +33,22 @@ module MongoMapper
       def from_mongo(value)
         to_mongo(value)
       end
+
+      # Early 4.x versions of bson can't serialize a BigDecimal.
+      module Serialization
+        def bson_type
+          BSON::Decimal128::BSON_TYPE
+        end
+
+        def to_bson(buffer = BSON::ByteBuffer.new, *)
+          BSON::Decimal128.new(self).to_bson(buffer)
+        end
+      end
     end
   end
 end
 
 class BigDecimal
   extend MongoMapper::Extensions::BigDecimal
+  include MongoMapper::Extensions::BigDecimal::Serialization unless method_defined?(:to_bson)
 end
