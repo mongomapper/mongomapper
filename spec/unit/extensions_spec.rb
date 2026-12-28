@@ -21,6 +21,78 @@ describe "Support" do
     end
   end
 
+  context "BigDecimal.to_mongo" do
+    it "should convert value to BigDecimal" do
+      [21, 21.0, '21', '21.0', Rational(21), BigDecimal('21'), BSON::Decimal128.new('21')].each do |value|
+        result = BigDecimal.to_mongo(value)
+        result.should be_instance_of(BigDecimal)
+        result.should == BigDecimal('21')
+      end
+    end
+
+    it "should convert floats using their shortest representation" do
+      BigDecimal.to_mongo(0.1).should == BigDecimal('0.1')
+      BigDecimal.to_mongo(1234567.891).should == BigDecimal('1234567.891')
+    end
+
+    it "should keep 34 significant digits" do
+      value = BigDecimal('12345678901234567890.12345678901234')
+      BigDecimal.to_mongo(value).should == value
+    end
+
+    it "should round to the 34 significant digits that Decimal128 can hold" do
+      BigDecimal.to_mongo(BigDecimal('0.' + '6' * 40)).should == BigDecimal('0.' + '6' * 33 + '7')
+      BigDecimal.to_mongo('0.' + '6' * 40).should == BigDecimal('0.' + '6' * 33 + '7')
+      BigDecimal.to_mongo(Rational(2, 3)).should == BigDecimal('0.' + '6' * 33 + '7')
+    end
+
+    it "should keep NaN and Infinity" do
+      BigDecimal.to_mongo(BigDecimal('NaN')).should be_nan
+      BigDecimal.to_mongo(BigDecimal('Infinity')).should == BigDecimal('Infinity')
+      BigDecimal.to_mongo(BigDecimal('-Infinity')).should == BigDecimal('-Infinity')
+    end
+
+    it "should leave nil values nil" do
+      BigDecimal.to_mongo(nil).should be_nil
+    end
+
+    it "should leave blank values nil" do
+      BigDecimal.to_mongo('').should be_nil
+    end
+  end
+
+  context "BigDecimal.from_mongo" do
+    it "should convert value to BigDecimal" do
+      [BigDecimal('1.5'), BSON::Decimal128.new('1.5'), 1.5, '1.5'].each do |value|
+        result = BigDecimal.from_mongo(value)
+        result.should be_instance_of(BigDecimal)
+        result.should == BigDecimal('1.5')
+      end
+    end
+
+    it "should leave nil values nil" do
+      BigDecimal.from_mongo(nil).should be_nil
+    end
+  end
+
+  context "BigDecimal serialization for early bson 4.x versions" do
+    # Bind the methods directly, as newer bson versions define their own.
+    def call(name, value)
+      MongoMapper::Extensions::BigDecimal::Serialization.instance_method(name).bind(value).call
+    end
+
+    it "should have the bson type of a Decimal128" do
+      call(:bson_type, BigDecimal('1.5')).should == BSON::Decimal128::BSON_TYPE
+    end
+
+    it "should serialize as a Decimal128" do
+      ['1.5', '-20', '0', '1e-10', 'NaN', '-Infinity'].each do |string|
+        buffer = BSON::ByteBuffer.new(call(:to_bson, BigDecimal(string)).to_s)
+        BSON::Decimal128.from_bson(buffer).to_big_decimal.to_s.should == BigDecimal(string).to_s
+      end
+    end
+  end
+
   context "Binary.to_mongo" do
     it "should convert to binary if not binary" do
       Binary.to_mongo('asdfsadasdfs').is_a?(BSON::Binary).should be_truthy

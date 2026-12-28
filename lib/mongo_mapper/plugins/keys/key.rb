@@ -48,7 +48,7 @@ module MongoMapper
         end
 
         def number?
-          type == Integer || type == Float
+          type == Integer || type == Float || type == BigDecimal
         end
 
         def default?

@@ -121,6 +121,7 @@ describe "Key" do
     it "should know if it is a number" do
       Key.new(:age, Integer).number?.should be_truthy
       Key.new(:age, Float).number?.should be_truthy
+      Key.new(:age, BigDecimal).number?.should be_truthy
     end
 
     it "should know if it is not a number" do
